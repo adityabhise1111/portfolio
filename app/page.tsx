@@ -2,15 +2,12 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
 import {
   ArrowDownRight,
   ArrowUpRight,
-  ExternalLink,
   Mail,
   MapPin,
   Download,
-  X,
 } from "lucide-react";
 
 const principles = [
@@ -36,11 +33,6 @@ const products = [
     status: "In progress",
     summary: "A legal education platform for Indian law students and aspiring legal professionals.",
     detail: "Building exam preparation, legal resources and notification flows around a mobile-first, local-first experience.",
-    problem: "Legal learners need a reliable way to prepare for examinations and access useful resources from their phones.",
-    solution: "LawBriefly brings exam preparation and legal resources into a dedicated legal education mobile application.",
-    approach: "Building the product around notifications, synchronization and a local-first experience, while exploring scalable mobile architecture.",
-    learning: "Designing a learning product means treating dependable access and synchronization as part of the core experience.",
-    liveUrl: "https://lawbriefly.in",
   },
   {
     name: "Edumaths",
@@ -48,10 +40,6 @@ const products = [
     status: "Experiment archived",
     summary: "An ambitious educational platform built to learn backend architecture and system behavior under load.",
     detail: "Explored Redis, caching, database connections and Grafana k6 load testing across roughly 22–30 interconnected APIs.",
-    problem: "The project explored how to deliver an ambitious educational platform and what its backend would need as usage grows.",
-    solution: "Built an educational application with approximately 22–30 interconnected APIs.",
-    approach: "Worked with Redis, caching and database connections, then used Grafana k6 load testing to examine system behavior and uncover bottlenecks.",
-    learning: "A working application is not automatically a scalable one. Authentication, connections, caching and concurrent load all need deliberate testing.",
   },
   {
     name: "Math Mastery",
@@ -59,11 +47,6 @@ const products = [
     status: "Delivered",
     summary: "An online Abacus examination platform for a paying customer.",
     detail: "A formative end-to-end build that combined PHP and MySQL with real delivery, deployment and debugging constraints.",
-    problem: "The client needed an online platform for Abacus examinations.",
-    solution: "Delivered an online Abacus examination platform for Math Mastery.",
-    approach: "Built with PHP and MySQL and worked through the practical requirements of deployment and debugging for a paying client.",
-    learning: "A first paid project taught me to take a product beyond implementation and work through real delivery constraints.",
-    liveUrl: "https://mathmasteryabacus.com/",
   },
   {
     name: "PerPage",
@@ -71,11 +54,6 @@ const products = [
     status: "Exploration",
     summary: "An experimental marketplace concept for testing product feasibility and incentives.",
     detail: "The key lesson moved beyond Node.js and MongoDB: good software is not enough if the product model is not responsible.",
-    problem: "The experiment asked whether a marketplace concept could be both useful to its participants and viable as a product.",
-    solution: "Explored PerPage as a marketplace concept rather than treating technical feasibility as proof of product value.",
-    approach: "Used Node.js, Express and MongoDB while evaluating product ethics and business viability alongside implementation.",
-    learning: "A technically buildable idea still needs a responsible product model and a credible reason to exist.",
-    liveUrl: "https://perpage-app.onrender.com/",
   },
 ];
 
@@ -88,15 +66,6 @@ const capabilities = [
 ];
 
 export default function Home() {
-  const [selectedProject, setSelectedProject] = useState<(typeof products)[number] | null>(null);
-  const projectDialog = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    if (selectedProject && projectDialog.current && !projectDialog.current.open) {
-      projectDialog.current.showModal();
-    }
-  }, [selectedProject]);
-
   return (
     <main>
       <header className="nav-wrap">
@@ -211,13 +180,7 @@ export default function Home() {
         </div>
         <div className="product-grid">
           {products.map((product, index) => (
-            <button
-              className={`product-card product-${index + 1}`}
-              key={product.name}
-              type="button"
-              onClick={() => setSelectedProject(product)}
-              aria-label={`View ${product.name} case study`}
-            >
+            <article className={`product-card product-${index + 1}`} key={product.name}>
               <div className="product-top">
                 <span>{product.type}</span>
                 <span className="status"><i /> {product.status}</span>
@@ -237,61 +200,10 @@ export default function Home() {
                 <p>{product.summary}</p>
                 <small>{product.detail}</small>
               </div>
-            </button>
+            </article>
           ))}
         </div>
       </section>
-
-      <dialog
-        className="project-dialog"
-        ref={projectDialog}
-        aria-labelledby="project-dialog-title"
-        onClose={() => setSelectedProject(null)}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) projectDialog.current?.close();
-        }}
-      >
-        {selectedProject && (
-          <>
-            <div className="dialog-top">
-              <span className="kicker">{selectedProject.type} / Case study</span>
-              <button
-                className="dialog-close"
-                type="button"
-                onClick={() => projectDialog.current?.close()}
-                aria-label="Close project details"
-              >
-                <X size={20} />
-              </button>
-            </div>
-            <h2 id="project-dialog-title">{selectedProject.name}</h2>
-            <p className="dialog-intro">{selectedProject.summary}</p>
-            <div className="dialog-details">
-              <section>
-                <span>01 / The problem</span>
-                <p>{selectedProject.problem}</p>
-              </section>
-              <section>
-                <span>02 / What we built</span>
-                <p>{selectedProject.solution}</p>
-              </section>
-              <section>
-                <span>03 / How we approached it</span>
-                <p>{selectedProject.approach}</p>
-              </section>
-              <section>
-                <span>04 / What I learned</span>
-                <p>{selectedProject.learning}</p>
-              </section>
-            </div>
-            {selectedProject.liveUrl && (
-              <a className="dialog-link" href={selectedProject.liveUrl} target="_blank" rel="noreferrer">
-                Visit live project <ExternalLink size={16} />
-              </a>
-            )}
-          </>
-        )}
-      </dialog>
 
       <section className="lessons section">
         <div className="lesson-visual">
@@ -342,15 +254,16 @@ export default function Home() {
             <h2>What I can build.</h2>
           </div>
         </div>
-        <ul className="capability-list">
+        <div className="capability-list">
           {capabilities.map(([title, text], index) => (
-            <li key={title}>
+            <article key={title}>
               <span>{String(index + 1).padStart(2, "0")}</span>
               <h3>{title}</h3>
               <p>{text}</p>
-            </li>
+              <ArrowUpRight size={20} />
+            </article>
           ))}
-        </ul>
+        </div>
       </section>
 
       <section className="achievements section">
