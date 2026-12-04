@@ -91,7 +91,7 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className="eyebrow"><span /> Founder-minded builder</div>
+            <div className="eyebrow"><span /> Builder</div>
             <h1>An idea is only the beginning. <em>Building</em> is where it gets interesting.</h1>
             <p className="hero-lead">
               I&apos;m Aditya — a product builder exploring ideas, solving real problems,
