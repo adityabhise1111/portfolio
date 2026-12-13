@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -13,37 +13,53 @@ import {
   X,
 } from "lucide-react";
 
+type Tone = "building" | "delivered" | "paused";
+
 type Project = {
   name: string;
   type: string;
   status: string;
+  statusDetail?: string;
+  tone: Tone;
+  startDate?: string;
   summary: string;
-  cardDetail: string;
+  cardProblem: string;
+  stack: string[];
   audience: string;
   problem: string;
   why: string;
-  built: string;
   approach: string;
+  built: string;
   technicalDecisions: string[];
   challenges: string;
   lessons: string;
   achievements: string[];
   technologies: { area: string; tools: string }[];
-  startDate?: string;
   website?: string;
+  websiteLabel?: string;
   appPlaceholder?: string;
+  relatedNotes?: string[];
   bottlenecksLink?: boolean;
+};
+
+type Experiment = {
+  name: string;
+  description: string;
+  technologies: string[];
+  href: string;
+  linkLabel: string;
 };
 
 type ArticlePart = {
   heading: string;
-  text: string;
+  paragraphs: string[];
 };
 
 type BottleneckArticle = {
+  id: string;
   title: string;
+  project: string;
   summary: string;
-  context: string;
   parts: ArticlePart[];
 };
 
@@ -68,111 +84,214 @@ const products: Project[] = [
     name: "LawBriefly",
     type: "Legal education",
     status: "Early stage",
-    startDate: "Started: June 2026",
-    summary: "A mobile legal learning product for Indian law students and aspiring legal professionals.",
-    cardDetail: "Exam preparation, legal resources and notifications for law students.",
+    tone: "building",
+    startDate: "June 2026",
+    summary: "A mobile app for Indian law students, built around exam preparation, legal resources and notifications worth keeping switched on.",
+    cardProblem: "Law students need exam preparation and study material they can reach quickly from a phone.",
+    stack: ["React Native", "Expo", "Supabase", "SQLite"],
     audience: "Indian law students and aspiring legal professionals.",
-    problem: "Legal learners need exam preparation and useful resources that are easy to reach from a phone.",
-    why: "I wanted to build a focused learning product for a real audience, not another app that exists only to look good in a demo.",
-    built: "The early stage mobile app is being built around exam preparation and legal resources. Local and remote data synchronization is still an active design challenge.",
-    approach: "I am shaping the experience around mobile learning and dependable access to study material.",
+    problem: "Preparing for law exams means gathering material from everywhere. Students need exam preparation and legal resources that are easy to reach from a phone, and that respect their mobile data while they are at it.",
+    why: "After a few products I built mostly because I could, I wanted one aimed at a specific audience with a specific need. LawBriefly is also the one that has held up under deeper market and business validation, which is not a sentence I could have said about the earlier ones.",
+    approach: "I am treating the data experience as part of the product. Someone revising the night before an exam should not be staring at a spinner, so I am designing the app to keep study data on the device and stay in step with the backend.",
+    built: "The early stage mobile app is focused on exam preparation and legal resources, with authentication and notifications in its technology stack. The website is live at lawbriefly.in, the WhatsApp community has passed 500 members, and the live app link is on its way.",
     technicalDecisions: [
-      "I chose SQLite for local data and Supabase with PostgreSQL for the backend.",
-      "Supabase Auth handles authentication. Zustand, TanStack Query and MMKV support app state, data fetching and local storage.",
-      "Firebase Cloud Messaging supports notifications. Expo Router and EAS Build support navigation and app builds.",
-      "NativeWind handles styling, and Google AdMob is the monetization option being explored.",
+      "SQLite holds local data on the device, while Supabase with PostgreSQL is the backend. Keeping the two in agreement is where most of the thinking goes.",
+      "Supabase Auth handles sign in, which means one less thing for me to run and look after.",
+      "Zustand manages app state, TanStack Query manages data fetching, and MMKV covers fast local storage.",
+      "Firebase Cloud Messaging sends notifications. Expo Router handles navigation, EAS Build ships the builds and NativeWind does the styling.",
+      "Google AdMob is the monetisation option I am exploring.",
     ],
-    challenges: "Keeping local study data and remote data in sync is an important product and engineering challenge.",
-    lessons: "A learning app has to feel dependable when someone is preparing for an exam. The data experience is part of the product, not plumbing to hide under the floorboards.",
-    achievements: ["500+ members in the WhatsApp community", "500+ people on the waitlist"],
+    challenges: "Keeping data on the phone and data on the server telling the same story is the hard part. It is easy to describe and surprisingly fiddly to make invisible.",
+    lessons: "A study app has to feel dependable when someone is revising for an exam. The data experience is part of the product, not plumbing to hide under the floorboards.",
+    achievements: ["A WhatsApp community of 500+ members", "A waitlist of 500+", "Website live at lawbriefly.in"],
     technologies: [
       { area: "Mobile app", tools: "React Native, Expo, TypeScript, NativeWind, Expo Router" },
       { area: "Backend and authentication", tools: "Supabase, PostgreSQL, Supabase Auth" },
       { area: "Local data and state", tools: "SQLite, Zustand, TanStack Query, MMKV" },
       { area: "Notifications and builds", tools: "Firebase Cloud Messaging, EAS Build" },
-      { area: "Monetization", tools: "Google AdMob" },
+      { area: "Monetisation", tools: "Google AdMob" },
     ],
     website: "https://lawbriefly.in",
+    websiteLabel: "Visit lawbriefly.in",
     appPlaceholder: "Live app link coming soon",
+    relatedNotes: ["local-data", "serverless"],
     bottlenecksLink: true,
   },
   {
-    name: "Edumaths",
-    type: "Educational platform",
-    status: "Paused",
-    summary: "An ambitious education SaaS experiment that taught me what happens after the API count stops being a useful success metric.",
-    cardDetail: "Around two dozen APIs, Redis experiments and load testing lessons.",
-    audience: "People using an online education platform. The project was an early SaaS attempt.",
-    problem: "I wanted to build an educational platform with enough backend capability to support a broader product.",
-    why: "The project gave me room to take a bigger product idea beyond a prototype and learn where the architecture would bend.",
-    built: "I built around 22 to 30 interconnected Node.js and Express APIs.",
-    approach: "I explored Redis caching and database connection pooling, then used k6 and Grafana to investigate behavior under concurrent load.",
-    technicalDecisions: [
-      "The backend used Node.js and Express across an interconnected API surface.",
-      "I explored Redis to reduce repeated database queries.",
-      "I investigated database connection pooling and used k6 with Grafana for load testing.",
-    ],
-    challenges: "Authentication behavior, database resource management and concurrent users exposed scalability concerns. The exact production fixes were not all validated.",
-    lessons: "A larger API count does not make an application scalable. I learned to test system behavior and understand the bottleneck before adding more endpoints.",
-    achievements: ["Built around 22 to 30 interconnected APIs", "Ran concurrent user experiments with k6 and Grafana"],
-    technologies: [
-      { area: "Backend", tools: "Node.js, Express" },
-      { area: "Caching experiments", tools: "Redis" },
-      { area: "Load testing and analysis", tools: "k6, Grafana" },
-    ],
-  },
-  {
-    name: "Math Mastery",
-    type: "Client platform",
-    status: "Delivered",
-    summary: "An online Abacus examination platform built for my first freelance client.",
-    cardDetail: "An examination and certificate platform, delivered and deployed for a client.",
-    audience: "Students taking Abacus examinations and the client delivering those examinations.",
-    problem: "The client needed an online way to run Abacus examinations and generate certificates.",
-    why: "This was my first freelance project, and the brief was a chance to deliver something people could use beyond my laptop.",
-    built: "I built the examination platform, authentication and certificate generation flow.",
-    approach: "I used PHP and MySQL, then handled hosting and deployment for the client.",
-    technicalDecisions: [
-      "PHP and MySQL powered the application.",
-      "Authentication supported the examination experience.",
-      "Certificate generation was included in the delivered platform.",
-    ],
-    challenges: "Hosting, deployment and debugging were part of the work, not a magical final button.",
-    lessons: "My first client project taught me that delivery includes getting the application onto a real host and making sure it behaves there.",
-    achievements: ["Delivered the platform for my first freelance client", "Website is deployed"],
-    technologies: [
-      { area: "Application", tools: "PHP, MySQL" },
-      { area: "Delivery", tools: "Authentication, hosting and deployment" },
-    ],
-    website: "https://mathmasteryabacus.com/",
-  },
-  {
     name: "PerPage",
-    type: "Marketplace concept",
+    type: "Marketplace",
     status: "Discontinued",
-    summary: "I built and deployed a marketplace connecting students with writers for assignment related services. I later discontinued it.",
-    cardDetail: "Authentication, writer roles, profiles and PDF storage.",
-    audience: "Students seeking assignment related services and writers offering them.",
-    problem: "Students and writers needed a place to discover and coordinate assignment related services.",
-    why: "I wanted to test a marketplace idea and learn whether the business made sense as well as whether I could build it.",
-    built: "I built authentication, user roles, writer profiles and PDF storage using AWS S3.",
-    approach: "I used Node.js, Express and MongoDB, then deployed the application.",
+    statusDetail: "Built and deployed, then discontinued",
+    tone: "paused",
+    summary: "A marketplace connecting students with writers for assignment related services. I built it, deployed it, and then talked myself out of running it.",
+    cardProblem: "The idea: give students and writers one place to find each other.",
+    stack: ["Node.js", "Express", "MongoDB", "AWS S3"],
+    audience: "Students looking for assignment related services, and the writers offering them.",
+    problem: "The idea was simple. Students looking for help with assignments and writers looking for work should be able to find each other in one place, with proper accounts, profiles and file handling.",
+    why: "I wanted to test a marketplace idea and find out whether I could build one. What I should have asked earlier was whether I should.",
+    approach: "I built the engineering side on Node.js, Express and MongoDB, and deployed it. The harder questions about ethics and business validation arrived later, which is the wrong way round, and I know it.",
+    built: "Authentication, user roles for students and writers, writer profiles, and PDF storage on AWS S3.",
     technicalDecisions: [
-      "Node.js and Express powered the application.",
-      "MongoDB stored application data.",
-      "AWS S3 stored PDFs.",
-      "Authentication and user roles supported students and writers.",
+      "Node.js and Express for the backend, with MongoDB for application data.",
+      "AWS S3 for PDF storage, so files lived outside the application itself.",
+      "Authentication and user roles, so students and writers had different experiences.",
     ],
-    challenges: "The product raised questions about academic integrity, product ethics and whether the business model deserved to continue.",
-    lessons: "Building and deploying a marketplace does not prove that it should become a business. I discontinued PerPage after thinking more carefully about ethics and business validation.",
-    achievements: ["Built and deployed the platform", "No user, revenue or business success figures are claimed"],
+    challenges: "A marketplace for assignment related services sits on an uncomfortable line around academic integrity. Clean code does not answer that question.",
+    lessons: "Building and deploying something is not the same as validating it. I discontinued PerPage after thinking harder about the ethics and the business, and I would rather say that plainly than dress it up as a launch.",
+    achievements: [
+      "Built and deployed a working platform end to end",
+      "Not a launched business, and I am not pretending otherwise",
+    ],
     technologies: [
       { area: "Backend", tools: "Node.js, Express" },
       { area: "Database", tools: "MongoDB" },
       { area: "File storage", tools: "AWS S3" },
       { area: "Product features", tools: "Authentication, user roles, writer profiles" },
+      { area: "Hosting", tools: "Render" },
     ],
     website: "https://perpage-app.onrender.com/",
+    websiteLabel: "See the deployed site",
+  },
+  {
+    name: "Math Mastery",
+    type: "Client project",
+    status: "Delivered",
+    tone: "delivered",
+    summary: "My first freelance client project: an online platform for running abacus examinations and issuing certificates.",
+    cardProblem: "The client needed to run abacus examinations online and hand out certificates afterwards.",
+    stack: ["PHP", "MySQL"],
+    audience: "Students taking abacus examinations, and the client running them.",
+    problem: "The client wanted to run abacus examinations online and generate certificates for the students who took them.",
+    why: "It was my first freelance project, which meant a real person depending on what I built. Nothing sharpens your attention quite like someone else needing your code to work.",
+    approach: "PHP and MySQL turned out to be a sensible fit. They are easy to host almost anywhere, which helps when the project has to live on ordinary hosting.",
+    built: "An examination platform with authentication and a certificate generation flow, hosted and deployed for the client.",
+    technicalDecisions: [
+      "PHP and MySQL for the application and its data.",
+      "Authentication around the examination experience.",
+      "Certificate generation built into the delivered platform.",
+    ],
+    challenges: "Getting the project onto real hosting and making it behave there was a job of its own. Hosting, deployment and debugging are the parts no tutorial gives you a button for.",
+    lessons: "Delivery does not end when it works on your laptop. It ends when it works on someone else’s server, in front of someone else’s users. My first client taught me that, and it is still how I think about shipping.",
+    achievements: ["Delivered a working platform to my first freelance client", "Deployed and live at mathmasteryabacus.com"],
+    technologies: [
+      { area: "Application", tools: "PHP, MySQL" },
+      { area: "Delivery", tools: "Authentication, hosting and deployment" },
+    ],
+    website: "https://mathmasteryabacus.com/",
+    websiteLabel: "Visit the live website",
+  },
+  {
+    name: "Edumaths",
+    type: "Educational platform",
+    status: "Paused",
+    tone: "paused",
+    summary: "An education SaaS I took well beyond a prototype, right up to the point where the backend started asking questions I could not answer yet.",
+    cardProblem: "I wanted a backend capable enough to carry a real education platform, not just a demo.",
+    stack: ["Node.js", "Express", "Redis", "k6"],
+    audience: "People using an online education platform, as an early SaaS attempt.",
+    problem: "I wanted to build an education platform with enough backend strength to grow into a proper SaaS product, instead of stopping at a prototype.",
+    why: "It was a chance to take a bigger idea beyond a prototype and find out where the architecture would bend. It bent, which was rather the point.",
+    approach: "I built out the API layer and then went looking for trouble on purpose, with Redis experiments, database connection pooling and load tests using k6 and Grafana.",
+    built: "A backend of around two dozen interconnected Node.js and Express APIs.",
+    technicalDecisions: [
+      "Node.js and Express across the whole API surface.",
+      "Redis experiments, to see whether it could take repeated queries off the database.",
+      "Database connection pooling, explored as a way to stop requests fighting over connections.",
+      "k6 and Grafana, so I could watch the system under concurrent load instead of guessing.",
+    ],
+    challenges: "Authentication, database resources and concurrent users mattered far more than the number of endpoints. I never pinned down a fully validated fix for all of it.",
+    lessons: "A large API count is not the same thing as a scalable system. I would rather measure a bottleneck and understand it than add another endpoint and hope. I paused Edumaths because the limits of its architecture had become clearer to me than its future.",
+    achievements: [
+      "Built around two dozen interconnected APIs",
+      "Ran concurrent user experiments with k6 and Grafana",
+      "Explored Redis caching and database connection pooling",
+    ],
+    technologies: [
+      { area: "Backend", tools: "Node.js, Express" },
+      { area: "Caching experiments", tools: "Redis" },
+      { area: "Load testing and analysis", tools: "k6, Grafana" },
+    ],
+    relatedNotes: ["auth", "pooling", "redis", "load"],
+    bottlenecksLink: true,
+  },
+];
+
+const aiExperiments: Experiment[] = [
+  {
+    name: "AI RAG Chatbot",
+    description:
+      "A document-aware chatbot with streaming answers, PDF uploads, Supabase vector search and query routing between document retrieval and direct answers. Uploaded documents expire after one hour.",
+    technologies: [
+      "Next.js 16",
+      "React 19",
+      "TypeScript",
+      "Tailwind CSS 4",
+      "Vercel AI SDK",
+      "Supabase · PostgreSQL · pgvector",
+      "NVIDIA Nemotron embeddings",
+      "OpenRouter",
+      "Perplexity",
+    ],
+    href: "https://ai-rag-chatbot-peach.vercel.app/",
+    linkLabel: "Open live project",
+  },
+  {
+    name: "Astra Studio",
+    description:
+      "An AI video-to-reels pipeline that combines Whisper transcription and LLM analysis to find compelling moments, then uses OpenCV and FFmpeg to create short clips. Won 3rd place at the hackathon.",
+    technologies: [
+      "Python",
+      "OpenAI API",
+      "Whisper",
+      "OpenCV",
+      "FFmpeg",
+      "Video processing",
+      "Prompt engineering",
+      "Automation",
+    ],
+    href: "https://github.com/adityabhise1111/PS04--chakravyuh-kurukshetra2027",
+    linkLabel: "View on GitHub",
+  },
+];
+
+const otherExperiments: Experiment[] = [
+  {
+    name: "Uber Clone",
+    description:
+      "A full-stack ride-hailing app with separate rider and captain flows, live ride updates over Socket.IO, JWT authentication, fare estimation and Leaflet maps with Geoapify.",
+    technologies: [
+      "React",
+      "TypeScript",
+      "Node.js",
+      "Express",
+      "MongoDB",
+      "Socket.IO",
+      "REST APIs",
+      "Tailwind CSS",
+      "Leaflet",
+      "Geoapify",
+      "JWT",
+      "Vercel",
+      "Render",
+      "Git",
+    ],
+    href: "https://uberclone-gamma.vercel.app/",
+    linkLabel: "Open live project",
+  },
+  {
+    name: "EpiNova",
+    description:
+      "A public-health mobile app for community disease reporting and outbreak monitoring, connecting mobile interfaces, backend APIs and centralized data services to support trend awareness.",
+    technologies: [
+      "MySQL",
+      "JavaScript",
+      "HTML5",
+      "React Native",
+      "Supabase",
+      "REST APIs",
+    ],
+    href: "https://github.com/adityabhise1111/EpiNova/",
+    linkLabel: "View on GitHub",
   },
 ];
 
@@ -186,74 +305,280 @@ const capabilities = [
 
 const bottleneckArticles: BottleneckArticle[] = [
   {
-    title: "Authentication across a growing API",
-    summary: "The authentication bottleneck I noticed while Edumaths grew.",
-    context: "Edumaths had around 22 to 30 connected Node.js and Express APIs. Authentication was one of the scalability concerns I investigated.",
+    id: "auth",
+    title: "Every request needs to know who you are",
+    project: "Edumaths",
+    summary: "With around two dozen APIs behind it, authentication stopped being a feature and became a toll booth.",
     parts: [
-      { heading: "The problem", text: "Authentication became a concern as the backend grew and requests arrived concurrently. I did not isolate a single failing endpoint or record a verified latency figure." },
-      { heading: "How I investigated it", text: "I treated authentication as part of the wider request path and explored how it behaved alongside database access and concurrent use." },
-      { heading: "What I tried", text: "I investigated the bottleneck and used load testing experiments to understand the backend under concurrent requests. I did not complete a validated production fix before pausing Edumaths." },
-      { heading: "What I learned", text: "A suspected bottleneck needs evidence before it gets a confident fix. I learned to investigate the request path rather than keep adding APIs and hope the system sorts itself out." },
+      {
+        heading: "What was going wrong",
+        paragraphs: [
+          "Edumaths had grown to around two dozen APIs, and almost every one of them opened with the same question: who is this, and are they allowed to do that? As the backend handled concurrent requests, authentication became one of the bottlenecks I investigated.",
+        ],
+      },
+      {
+        heading: "Why it happens",
+        paragraphs: [
+          "Authentication is not one feature. It is a toll booth that every request has to pass through. Checking credentials and tokens is cheap when one person does it and expensive when a crowd arrives together, and depending on how it is built it can lean on the database or other shared resources along the way.",
+          "With around two dozen APIs behind that booth, any inefficiency got multiplied by every endpoint that relied on it.",
+        ],
+      },
+      {
+        heading: "How I went looking",
+        paragraphs: [
+          "I stopped thinking of authentication as a separate feature and started treating it as part of the request path. I used k6 to send concurrent requests at the backend and Grafana to observe how the system behaved. That gave me more than a hunch, but it did not isolate one failing endpoint or prove which part of authentication was responsible.",
+        ],
+      },
+      {
+        heading: "What I tried",
+        paragraphs: [
+          "Authentication sits right next to database access in the request path, so I examined the two together. That led me to the Redis and connection pooling experiments, which have their own stories here.",
+        ],
+      },
+      {
+        heading: "What worked and what did not",
+        paragraphs: [
+          "The honest answer is that the experiments told me where to look far better than they told me what to fix. I did not land a validated production fix for authentication before I paused Edumaths, and I am not going to pretend otherwise. What I did come away with was a method that holds up: measure first, change things second.",
+        ],
+      },
+      {
+        heading: "What stayed with me",
+        paragraphs: [
+          "Authentication is infrastructure, not a box to tick. I now design it as something every request pays for, and I would much rather discover that in a load test than from a confused user.",
+        ],
+      },
     ],
   },
   {
-    title: "Database connections and pooling",
-    summary: "Looking after database connections when requests start arriving together.",
-    context: "Connection management became one of the backend scalability challenges I explored in Edumaths.",
+    id: "pooling",
+    title: "Database connections are not infinite",
+    project: "Edumaths",
+    summary: "Why connections deserve a seat in the very first architecture conversation.",
     parts: [
-      { heading: "The problem", text: "Database connection management became a concern as the API surface and expected concurrent use grew." },
-      { heading: "Why it mattered", text: "An application can run short of database resources when requests compete for connections. I was investigating this as a possible source of backend pressure, not claiming a measured outage." },
-      { heading: "What I tried", text: "I explored connection pooling and considered how the application managed its database connections during concurrent work." },
-      { heading: "What worked and what did not", text: "Pooling was an approach I investigated. Edumaths was paused before I could verify a complete production result or publish performance numbers." },
-      { heading: "What I learned", text: "Connection management belongs in architecture and load testing discussions. It is not a detail to postpone until the database starts complaining." },
+      {
+        heading: "The problem",
+        paragraphs: [
+          "As Edumaths grew, so did the number of places that talked to the database, and the number of people who might trigger those conversations at the same moment. Managing database connections turned into one of the backend scalability questions I could no longer ignore.",
+        ],
+      },
+      {
+        heading: "Why it matters",
+        paragraphs: [
+          "A database can only handle so many connections at once. If every request opens its own, they start competing for a limited supply, and eventually the database spends more energy managing connections than answering queries.",
+          "A connection pool avoids that by keeping a sensible number of connections open and handing them out as requests need them. Think of a restaurant that seats people at tables instead of letting everyone crowd into the kitchen.",
+        ],
+      },
+      {
+        heading: "How I looked into it",
+        paragraphs: [
+          "I looked at how the application handled its connections during concurrent work, then used load tests to see how the backend behaved when many requests arrived together. I treated connections as a suspect, not a confirmed culprit, because plenty of things can slow a backend down and connections are only one of them.",
+        ],
+      },
+      {
+        heading: "What I tried",
+        paragraphs: [
+          "Connection pooling was the main thing I explored, alongside the caching experiments.",
+        ],
+      },
+      {
+        heading: "What worked and what did not",
+        paragraphs: [
+          "Pooling is a well understood idea, and exploring it taught me a great deal about how the pieces of a backend lean on each other. What I cannot give you is a tidy before and after number, because Edumaths was paused before I had a validated production result. I would rather leave the number out than invent one.",
+        ],
+      },
+      {
+        heading: "What I learned",
+        paragraphs: [
+          "Connections belong in the first architecture conversation. Saying it works tells you nothing about how many requests it works for, and the database is usually where that answer shows up first.",
+        ],
+      },
     ],
   },
   {
-    title: "Redis and repeated queries",
-    summary: "Exploring whether caching could keep repeated database work in check.",
-    context: "In Edumaths, I investigated Redis caching as a way to reduce repeated database queries.",
+    id: "redis",
+    title: "Redis is not a performance plan",
+    project: "Edumaths",
+    summary: "Caching sounded like an easy win. It turned out to be a design decision wearing an easy win's clothes.",
     parts: [
-      { heading: "The problem", text: "Repeated database queries were an area I wanted to reduce while exploring backend scalability." },
-      { heading: "How I approached it", text: "I investigated Redis caching and considered how it could serve data that the application requested repeatedly." },
-      { heading: "The tradeoff", text: "A cache can reduce repeated work, but the application also needs a sound plan for data freshness. I did not record a verified before and after performance result." },
-      { heading: "What I learned", text: "Caching is useful only when it matches the data and the way people use the product. Adding Redis is not the same thing as proving a performance improvement." },
+      {
+        heading: "The itch",
+        paragraphs: [
+          "Repeated database queries were an obvious thing to reduce. If the same data is requested again and again, asking the database every single time is wasted effort, and I wanted to take that load off it.",
+        ],
+      },
+      {
+        heading: "Where caching helps and where it bites",
+        paragraphs: [
+          "A cache keeps frequently requested data somewhere faster than the database. The catch is freshness. The moment data can change, you have to decide how long a cached copy deserves to be trusted, and a wrong answer to that question is the kind of bug that looks perfect in testing and turns up politely at the worst possible moment.",
+        ],
+      },
+      {
+        heading: "What I tried",
+        paragraphs: [
+          "I experimented with Redis as a caching layer for data the application requested repeatedly, and spent real time thinking about which data was safe to cache and which was not.",
+        ],
+      },
+      {
+        heading: "What worked and what did not",
+        paragraphs: [
+          "Caching is a sound idea for repeated reads, but I never recorded a proper before and after comparison, so I cannot hand you a percentage, and I will not make one up. What the experiments did give me is a much better instinct for what is worth caching.",
+        ],
+      },
+      {
+        heading: "What I learned",
+        paragraphs: [
+          "Adding Redis and improving performance are two different sentences. A cache needs the right data, a plan for freshness and a measurement that proves it helped. Without all three, it is just another service to keep alive.",
+        ],
+      },
     ],
   },
   {
-    title: "Concurrent user load",
-    summary: "Using k6 and Grafana to learn how Edumaths behaved under concurrent use.",
-    context: "I experimented with concurrent user load testing on the Edumaths backend.",
+    id: "load",
+    title: "What happens when everyone shows up at once",
+    project: "Edumaths",
+    summary: "Using k6 and Grafana to find out how Edumaths behaved when a crowd arrived.",
     parts: [
-      { heading: "The problem", text: "A working API does not tell me how the application behaves when many people use it at the same time." },
-      { heading: "How I investigated it", text: "I experimented with k6 and Grafana to load test Edumaths and observe backend behavior under concurrent use." },
-      { heading: "What I found", text: "The testing helped me investigate backend bottlenecks and think about how authentication, database connections and caching interacted under load. I am not claiming a peak user count or a particular speed improvement." },
-      { heading: "What I learned", text: "Testing made system behavior more visible. It helped me ask better questions before expanding the product further." },
+      {
+        heading: "The problem",
+        paragraphs: [
+          "A working API only proves that it works for one person at a time. An education platform has a habit of getting busy in bursts, and I had no real idea how Edumaths would behave when a lot of people used it simultaneously.",
+        ],
+      },
+      {
+        heading: "Why one user proves nothing",
+        paragraphs: [
+          "When one person clicks around, everything feels fast because nothing is competing for anything. Under concurrent use, the shared pieces start to matter: the database, authentication, anything with a limit. Those problems stay invisible until there are enough users to expose them.",
+        ],
+      },
+      {
+        heading: "How I tested it",
+        paragraphs: [
+          "I used k6 to simulate concurrent users hitting the backend and Grafana to watch what the system did while they were there. Grafana mattered as much as k6, because knowing that something got slow is far less useful than seeing where and when.",
+        ],
+      },
+      {
+        heading: "What the tests showed me",
+        paragraphs: [
+          "They pointed me at authentication, database connections and caching as the places worth investigating, which is where the other stories in this section come from. I am not claiming a peak user count or a speed improvement, because I did not record verified figures.",
+        ],
+      },
+      {
+        heading: "What worked and what did not",
+        paragraphs: [
+          "The load testing worked in the sense that it replaced guesses with better questions. The fixes did not reach a validated state before I paused Edumaths. The limits of the architecture had become clearer to me than its future, and pausing was a more honest choice than stacking more APIs on a foundation I did not trust.",
+        ],
+      },
+      {
+        heading: "What I learned",
+        paragraphs: [
+          "Test the crowd before the crowd arrives. It is much cheaper to be embarrassed by a load test than by a launch.",
+        ],
+      },
     ],
   },
   {
-    title: "The limits of the Edumaths architecture",
-    summary: "Why the project paused before its scalability questions were fully resolved.",
-    context: "Edumaths grew to around 22 to 30 interconnected APIs before architectural scalability limitations led me to pause it.",
+    id: "local-data",
+    title: "Local data and the sync problem",
+    project: "LawBriefly",
+    summary: "Why LawBriefly keeps study data on the phone, and why keeping it honest is the hard part.",
     parts: [
-      { heading: "The problem", text: "The ambition of an education SaaS product outgrew the confidence I had in its architecture." },
-      { heading: "How I investigated it", text: "I examined authentication, database connection management, caching and concurrent user behavior. I used k6 and Grafana to experiment with load testing." },
-      { heading: "What I tried", text: "I explored Redis caching and connection pooling while measuring how the backend behaved under concurrent requests." },
-      { heading: "What worked and what did not", text: "The experiments exposed areas that needed attention. They did not produce a verified, complete scalability fix, so I chose to pause the project rather than pretend the system was ready." },
-      { heading: "What I learned", text: "Pausing a product can be the responsible engineering decision. A smaller, honest assessment is more useful than another layer of APIs on a shaky foundation." },
+      {
+        heading: "The problem",
+        paragraphs: [
+          "People study in awkward places at awkward times, and mobile data is not unlimited. If opening a study resource means waiting on a network request, the app has already let down the student who needed it.",
+        ],
+      },
+      {
+        heading: "Why local data changes everything",
+        paragraphs: [
+          "Keeping data on the device makes an app feel immediate and lets it use less data. It also creates a second copy of the truth. The phone and the server each hold a version, and the app has to make sure they agree without the student ever noticing the effort.",
+        ],
+      },
+      {
+        heading: "How I thought it through",
+        paragraphs: [
+          "LawBriefly uses SQLite for local data and Supabase with PostgreSQL as the backend. TanStack Query manages fetching, MMKV handles fast local storage and Zustand keeps app state in order. Each piece has a clear job, and the interesting question is what happens at the boundaries between them.",
+        ],
+      },
+      {
+        heading: "Where things stand",
+        paragraphs: [
+          "This is an active design problem, not a solved one. LawBriefly is early stage, and I am not going to dress up a decision I am still making as a production incident I survived. The synchronisation design is something I am working through deliberately instead of patching in at the end.",
+        ],
+      },
+      {
+        heading: "What I am learning",
+        paragraphs: [
+          "Where data lives is a product decision as much as a technical one. Students do not care which database I picked. They care whether the app opens when they need it.",
+        ],
+      },
     ],
   },
   {
-    title: "Planning local data and synchronization",
-    summary: "The mobile architecture decisions behind LawBriefly’s local and remote data.",
-    context: "LawBriefly uses SQLite for local data and Supabase with PostgreSQL for its backend. Synchronization is part of the product work.",
+    id: "serverless",
+    title: "Choosing not to run a server",
+    project: "LawBriefly",
+    summary: "What Edumaths taught me about not owning every moving part.",
     parts: [
-      { heading: "The product challenge", text: "Study resources need to feel dependable on a phone. LawBriefly’s architecture combines local data with a remote backend and synchronization." },
-      { heading: "The decisions", text: "The mobile stack includes SQLite, Supabase and PostgreSQL, with TanStack Query and MMKV supporting data fetching and local storage." },
-      { heading: "What I am exploring", text: "I am thinking through how local and remote data stay useful together. This is an active product architecture decision, not a claim that I solved a production incident." },
-      { heading: "What I learned", text: "Local data changes how a product feels when connectivity is unreliable. Synchronization deserves deliberate design rather than a last minute patch." },
+      {
+        heading: "The problem",
+        paragraphs: [
+          "Edumaths left me with a healthy respect for running a backend. Between authentication, database connections and caching, I had spent a lot of energy on infrastructure and not much on the product. For LawBriefly I wanted to spend that energy where students would actually notice it.",
+        ],
+      },
+      {
+        heading: "Why I went this way",
+        paragraphs: [
+          "Managed services take on a whole category of work, like looking after the database layer and authentication, so a small team can stay focused on the product. That is the sensible choice when your scarcest resources are time and attention, which is exactly the situation when you are building a product alongside an engineering degree.",
+        ],
+      },
+      {
+        heading: "What I weighed",
+        paragraphs: [
+          "Supabase gives me PostgreSQL and authentication in one place. Firebase Cloud Messaging covers notifications, and Expo’s EAS Build covers shipping the app. The stack does not include a backend server that I run myself.",
+          "In exchange I give up some control, and I accept that I will be learning the limits of these platforms as I go instead of knowing their internals.",
+        ],
+      },
+      {
+        heading: "What worked and what is untested",
+        paragraphs: [
+          "What I can say is that the amount of backend I maintain is far smaller than it was in Edumaths. What I cannot say yet is how this behaves at scale, because LawBriefly is early stage and has not earned that kind of load. I would genuinely like that to become a problem someday.",
+        ],
+      },
+      {
+        heading: "What I learned",
+        paragraphs: [
+          "Not building something is a legitimate engineering decision. The goal is a product that works for students, not the most impressive architecture diagram.",
+        ],
+      },
     ],
   },
 ];
+
+function StoryRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <section className="story-row">
+      <h3>{label}</h3>
+      <div>{children}</div>
+    </section>
+  );
+}
+
+function GithubMark({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.68 1.25 3.34.95.1-.74.4-1.25.73-1.53-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+    </svg>
+  );
+}
+
+function LinkedinMark({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.05-1.86-3.05-1.86 0-2.15 1.45-2.15 2.95v5.67H9.32V9h3.42v1.56h.05c.48-.9 1.64-1.86 3.38-1.86 3.61 0 4.28 2.37 4.28 5.46v6.29zM5.3 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zm1.78 13.02H3.52V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56c0 .95.79 1.72 1.77 1.72h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z" />
+    </svg>
+  );
+}
 
 export default function Home() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
@@ -268,10 +593,23 @@ export default function Home() {
   }, [selectedProject]);
 
   useEffect(() => {
-    if (selectedArticle && articleDialog.current && !articleDialog.current.open) {
-      articleDialog.current.showModal();
-    }
+    if (!selectedArticle || !articleDialog.current) return;
+    if (!articleDialog.current.open) articleDialog.current.showModal();
+    articleDialog.current.scrollTo({ top: 0 });
   }, [selectedArticle]);
+
+  const findArticle = (id: string) => bottleneckArticles.find((article) => article.id === id);
+
+  const openArticleFromProject = (id: string) => {
+    const article = findArticle(id);
+    if (!article) return;
+    projectDialog.current?.close();
+    setSelectedArticle(article);
+  };
+
+  const nextArticle = selectedArticle
+    ? bottleneckArticles[(bottleneckArticles.findIndex((a) => a.id === selectedArticle.id) + 1) % bottleneckArticles.length]
+    : null;
 
   return (
     <main>
@@ -284,8 +622,29 @@ export default function Home() {
           <div className="nav-links">
             <a href="#journey">Journey</a>
             <a href="#work">Work</a>
+            <a href="#experiments">Experiments</a>
             <a href="#thinking">Thinking</a>
             <a className="nav-contact" href="#contact">Let&apos;s talk <ArrowUpRight size={15} /></a>
+            <div className="nav-socials" aria-label="Social profiles">
+              <a
+                className="nav-social-link"
+                href="https://github.com/adityabhise1111/"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="GitHub profile"
+              >
+                <GithubMark size={16} /><span>GitHub</span>
+              </a>
+              <a
+                className="nav-social-link"
+                href="https://www.linkedin.com/in/adityabhise1111/"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="LinkedIn profile"
+              >
+                <LinkedinMark size={16} /><span>LinkedIn</span>
+              </a>
+            </div>
           </div>
         </nav>
       </header>
@@ -384,7 +743,7 @@ export default function Home() {
             <span className="kicker">03 / Side quests</span>
             <h2>My product attempts.</h2>
           </div>
-          <p>I have tried a few ideas, and each taught me something. LawBriefly is the one that made it through deeper market and business validation. It is still early, but I believe in what we are building.</p>
+          <p>I have tried a few ideas. Some got built, one got deployed and then discontinued on purpose, and each one taught me something the next one needed. LawBriefly is the one that survived deeper market and business validation. It is still early, but it is the one I genuinely believe in.</p>
         </div>
         <div className="product-grid">
           {products.map((product, index) => (
@@ -405,7 +764,7 @@ export default function Home() {
             >
               <div className="product-top">
                 <span>{product.type}</span>
-                <span className="status"><i /> {product.status}</span>
+                <span className="status" data-tone={product.tone}><i /> {product.status}</span>
               </div>
               <div className="product-art" aria-hidden="true">
                 <div className="product-window">
@@ -420,12 +779,61 @@ export default function Home() {
               <div className="product-copy">
                 <h3>{product.name}</h3>
                 <p>{product.summary}</p>
-                <small>{product.startDate ? `${product.startDate}. ` : ""}{product.cardDetail}</small>
+                <small>{product.startDate ? `Started ${product.startDate}. ` : ""}{product.cardProblem}</small>
+                <ul className="product-stack" aria-label={`${product.name} technology`}>
+                  {product.stack.map((tool) => <li key={tool}>{tool}</li>)}
+                </ul>
                 <span className="product-open">Read the project story <ArrowUpRight size={15} /></span>
               </div>
             </div>
           ))}
         </div>
+      </section>
+
+      <section className="experiments-section section" id="experiments">
+        <div className="section-heading">
+          <div>
+            <span className="kicker">Project experiments</span>
+            <h2>Things I built to see what was possible.</h2>
+          </div>
+          <p>
+            A separate shelf for experiments beyond my main products: AI builds first, followed by
+            other web and mobile projects. Some are live; others are on GitHub.
+          </p>
+        </div>
+        {[
+          { label: "AI experiments", projects: aiExperiments },
+          { label: "Web & mobile builds", projects: otherExperiments },
+        ].map(({ label, projects: group }) => (
+          <div className="experiment-group" key={label}>
+            <h3 className="experiment-group-title">{label}</h3>
+            <div className="experiment-grid">
+              {group.map((experiment, index) => (
+                <article className="experiment-card" key={experiment.name}>
+                  <div className="experiment-card-top">
+                    <span>{label === "AI experiments" ? "AI / " : "BUILD / "}
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span>{experiment.linkLabel === "View on GitHub" ? "GitHub" : "Deployed"}</span>
+                  </div>
+                  <div className="experiment-card-copy">
+                    <h4>{experiment.name}</h4>
+                    <p>{experiment.description}</p>
+                    <ul className="experiment-stack" aria-label={`${experiment.name} technologies`}>
+                      {experiment.technologies.map((technology) => (
+                        <li key={technology}>{technology}</li>
+                      ))}
+                    </ul>
+                    <a href={experiment.href} target="_blank" rel="noreferrer">
+                      {experiment.linkLabel}
+                      {experiment.linkLabel === "View on GitHub" ? <GithubMark size={15} /> : <ExternalLink size={15} />}
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        ))}
       </section>
 
       <dialog
@@ -440,80 +848,77 @@ export default function Home() {
         {selectedProject && (
           <>
             <div className="dialog-top">
-              <div>
-                <span className="kicker">{selectedProject.type} / Project notes</span>
-                <span className="dialog-status">{selectedProject.status}</span>
-              </div>
+              <span className="kicker">{selectedProject.type} / Project notes</span>
               <button className="dialog-close" type="button" onClick={() => projectDialog.current?.close()} aria-label="Close project details">
                 <X size={20} />
               </button>
             </div>
-            <h2 id="project-dialog-title">{selectedProject.name}</h2>
-            <p className="dialog-intro">{selectedProject.summary}</p>
-            {selectedProject.startDate && <p className="dialog-date">{selectedProject.startDate}.</p>}
-            <div className="project-detail-grid">
-              <section>
-                <span>Who it is for</span>
-                <p>{selectedProject.audience}</p>
-              </section>
-              <section>
-                <span>The problem</span>
-                <p>{selectedProject.problem}</p>
-              </section>
-              <section>
-                <span>Why I built it</span>
-                <p>{selectedProject.why}</p>
-              </section>
-              <section>
-                <span>What I built</span>
-                <p>{selectedProject.built}</p>
-              </section>
-              <section>
-                <span>How I approached it</span>
-                <p>{selectedProject.approach}</p>
-              </section>
-              <section>
-                <span>Challenges</span>
-                <p>{selectedProject.challenges}</p>
-              </section>
-              <section>
-                <span>Technical decisions</span>
-                <ul>
-                  {selectedProject.technicalDecisions.map((decision) => <li key={decision}>{decision}</li>)}
-                </ul>
-              </section>
-              <section>
-                <span>What I learned</span>
-                <p>{selectedProject.lessons}</p>
-              </section>
-              <section>
-                <span>Achievements and milestones</span>
-                <ul>
-                  {selectedProject.achievements.map((achievement) => <li key={achievement}>{achievement}</li>)}
-                </ul>
-              </section>
-              <section>
-                <span>Technology used</span>
-                <ul className="project-stack">
-                  {selectedProject.technologies.map(({ area, tools }) => (
-                    <li key={area}><strong>{area}:</strong> {tools}</li>
-                  ))}
-                </ul>
-              </section>
-            </div>
-            <div className="dialog-links">
-              {selectedProject.website && (
-                <a className="dialog-link" href={selectedProject.website} target="_blank" rel="noreferrer">
-                  Visit live website <ExternalLink size={16} />
-                </a>
-              )}
-              {selectedProject.appPlaceholder && (
-                <span className="dialog-link dialog-link-placeholder">{selectedProject.appPlaceholder}</span>
-              )}
-              {selectedProject.bottlenecksLink && (
-                <a className="dialog-text-link" href="#bottlenecks" onClick={() => projectDialog.current?.close()}>
-                  Read the related engineering notes <ArrowDownRight size={16} />
-                </a>
+            <div className="dialog-body">
+              <div className="dialog-meta">
+                <span className="dialog-status" data-tone={selectedProject.tone}>{selectedProject.statusDetail ?? selectedProject.status}</span>
+                {selectedProject.startDate && <span className="dialog-date">Started {selectedProject.startDate}</span>}
+              </div>
+              <h2 id="project-dialog-title">{selectedProject.name}</h2>
+              <p className="dialog-intro">{selectedProject.summary}</p>
+
+              <div className="story">
+                <StoryRow label="Who it is for"><p>{selectedProject.audience}</p></StoryRow>
+                <StoryRow label="The problem"><p>{selectedProject.problem}</p></StoryRow>
+                <StoryRow label="Why I built it"><p>{selectedProject.why}</p></StoryRow>
+                <StoryRow label="How I approached it"><p>{selectedProject.approach}</p></StoryRow>
+                <StoryRow label="What I built"><p>{selectedProject.built}</p></StoryRow>
+                <StoryRow label="Technical decisions">
+                  <ul>{selectedProject.technicalDecisions.map((decision) => <li key={decision}>{decision}</li>)}</ul>
+                </StoryRow>
+                <StoryRow label="Challenges and lessons">
+                  <p>{selectedProject.challenges}</p>
+                  <p>{selectedProject.lessons}</p>
+                </StoryRow>
+                <StoryRow label="Achievements">
+                  <ul>{selectedProject.achievements.map((achievement) => <li key={achievement}>{achievement}</li>)}</ul>
+                </StoryRow>
+                <StoryRow label="Built with">
+                  <ul className="project-stack">
+                    {selectedProject.technologies.map(({ area, tools }) => (
+                      <li key={area}><strong>{area}.</strong> {tools}</li>
+                    ))}
+                  </ul>
+                </StoryRow>
+                {selectedProject.relatedNotes && (
+                  <StoryRow label="Related engineering notes">
+                    <ul className="related-notes">
+                      {selectedProject.relatedNotes.map((id) => {
+                        const article = findArticle(id);
+                        if (!article) return null;
+                        return (
+                          <li key={id}>
+                            <button type="button" className="dialog-text-link" onClick={() => openArticleFromProject(id)}>
+                              {article.title} <ArrowUpRight size={15} />
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </StoryRow>
+                )}
+              </div>
+
+              {(selectedProject.website || selectedProject.appPlaceholder || selectedProject.bottlenecksLink) && (
+                <div className="dialog-links">
+                  {selectedProject.website && (
+                    <a className="dialog-link" href={selectedProject.website} target="_blank" rel="noreferrer">
+                      {selectedProject.websiteLabel ?? "Visit website"} <ExternalLink size={16} />
+                    </a>
+                  )}
+                  {selectedProject.appPlaceholder && (
+                    <span className="dialog-link dialog-link-placeholder">{selectedProject.appPlaceholder}</span>
+                  )}
+                  {selectedProject.bottlenecksLink && (
+                    <a className="dialog-text-link" href="#bottlenecks" onClick={() => projectDialog.current?.close()}>
+                      See the engineering notes <ArrowDownRight size={16} />
+                    </a>
+                  )}
+                </div>
               )}
             </div>
           </>
@@ -527,17 +932,17 @@ export default function Home() {
             <h2>Bottlenecks I Faced &amp; Lessons I Learned</h2>
           </div>
           <p>
-            Edumaths grew to around 22 to 30 connected APIs. I investigated authentication,
-            database connections, caching and concurrent load. I paused the project before every
-            possible fix could be validated, so these stories are honest about what I learned and
-            what remains unresolved.
+            Most of these come from Edumaths, where I ran straight into the limits of my own
+            backend. A couple come from LawBriefly, where I am putting those lessons to work. I am
+            honest in each one about what I investigated, what remains an experiment, and what I
+            am still working on.
           </p>
         </div>
         <div className="bottleneck-rail" aria-label="Engineering articles">
-          {bottleneckArticles.map((article, index) => (
+          {bottleneckArticles.map((article) => (
             <div
               className="bottleneck-card"
-              key={article.title}
+              key={article.id}
               role="button"
               tabIndex={0}
               onClick={() => setSelectedArticle(article)}
@@ -549,7 +954,7 @@ export default function Home() {
               }}
               aria-label={`Read article: ${article.title}`}
             >
-              <span>{String(index + 1).padStart(2, "0")} / ENGINEERING NOTE</span>
+              <span>{article.project}</span>
               <h3>{article.title}</h3>
               <p>{article.summary}</p>
               <span className="bottleneck-read">Read the story <ArrowUpRight size={16} /></span>
@@ -570,21 +975,30 @@ export default function Home() {
         {selectedArticle && (
           <>
             <div className="dialog-top">
-              <span className="kicker">{selectedArticle.context}</span>
+              <span className="kicker">Notes from {selectedArticle.project}</span>
               <button className="dialog-close" type="button" onClick={() => articleDialog.current?.close()} aria-label="Close article">
                 <X size={20} />
               </button>
             </div>
-            <article className="article-content">
-              <h2 id="article-dialog-title">{selectedArticle.title}</h2>
-              <p className="article-author">By <strong>Aditya Bhise</strong></p>
-              {selectedArticle.parts.map(({ heading, text }) => (
-                <section key={heading}>
-                  <h3>{heading}</h3>
-                  <p>{text}</p>
-                </section>
-              ))}
-            </article>
+            <div className="dialog-body">
+              <article className="article-content">
+                <h2 id="article-dialog-title">{selectedArticle.title}</h2>
+                <p className="article-author">By <strong>Aditya Bhise</strong></p>
+                {selectedArticle.parts.map(({ heading, paragraphs }) => (
+                  <section key={heading}>
+                    <h3>{heading}</h3>
+                    {paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                  </section>
+                ))}
+                {nextArticle && nextArticle.id !== selectedArticle.id && (
+                  <button type="button" className="article-next" onClick={() => setSelectedArticle(nextArticle)}>
+                    <span>Keep reading</span>
+                    <strong>{nextArticle.title}</strong>
+                    <ArrowUpRight size={18} />
+                  </button>
+                )}
+              </article>
+            </div>
           </>
         )}
       </dialog>
@@ -602,9 +1016,10 @@ export default function Home() {
           <span className="kicker">05 / Experiments & lessons</span>
           <h2>Not every experiment becomes a product. Every one moves me forward.</h2>
           <p>
-            Edumaths taught me that getting an application to work is only half the job. The harder
-            part was learning how it behaved as more requests arrived. My k6 and Grafana experiments
-            helped me investigate authentication, database connections, caching and concurrent use.
+            Edumaths taught me that getting an app to work is only half the job. The other half is
+            finding out what happens when a lot of people use it at the same time, and that is where
+            k6 and Grafana earned their keep. Authentication, database connections, caching and
+            concurrent load all had something to teach me.
           </p>
           <div className="lesson-tags">
             <span>Authentication</span><span>Connection pooling</span><span>Caching</span>
@@ -681,15 +1096,20 @@ export default function Home() {
       <section className="contact" id="contact">
         <div className="contact-inner">
           <span className="kicker">10 / Start a conversation</span>
-          <h2>Have something interesting in mind?</h2>
+          <div className="contact-lead">
+            <h2>Have something interesting in mind?</h2>
+            <p>Ideas, collaborations, half formed startups, or a bug that refuses to explain itself. Send them my way.</p>
+          </div>
           <div className="contact-links">
             <a href="mailto:adityabhise1111@gmail.com">
               <Mail size={18} /><span>Write to me here</span><strong>adityabhise1111@gmail.com</strong>
             </a>
-            <a href="tel:9503504298">
+            <a href="tel:+919503504298">
               <Phone size={18} /><span>Prefer a call?</span><strong>9503504298</strong>
             </a>
-            <a href="https://github.com/adityabhise1111" target="_blank" rel="noreferrer">Check out my GitHub <ArrowUpRight size={18} /></a>
+            <a href="https://github.com/adityabhise1111" target="_blank" rel="noreferrer">
+              <GithubMark size={18} /><span>Check out my GitHub</span><strong>github.com/adityabhise1111</strong>
+            </a>
           </div>
         </div>
       </section>
