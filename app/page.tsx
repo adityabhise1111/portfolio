@@ -6,10 +6,17 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowDownRight,
   ArrowUpRight,
+  BookOpenText,
+  CodeXml,
   ExternalLink,
+  FlaskConical,
+  FolderKanban,
+  House,
   Mail,
   MapPin,
   Phone,
+  Route,
+  UserRound,
   X,
 } from "lucide-react";
 
@@ -293,6 +300,17 @@ const otherExperiments: Experiment[] = [
     href: "https://github.com/adityabhise1111/EpiNova/",
     linkLabel: "View on GitHub",
   },
+];
+
+const sectionLinks = [
+  { id: "top", label: "Home", icon: House },
+  { id: "thinking", label: "About me", icon: UserRound },
+  { id: "journey", label: "Journey", icon: Route },
+  { id: "side-quests", label: "Products", icon: FolderKanban },
+  { id: "experiments", label: "Experiments", icon: FlaskConical },
+  { id: "bottlenecks", label: "Engineering notes", icon: BookOpenText },
+  { id: "capabilities", label: "Skills", icon: CodeXml },
+  { id: "contact", label: "Contact", icon: Mail },
 ];
 
 const capabilities = [
@@ -581,10 +599,29 @@ function LinkedinMark({ size = 16 }: { size?: number }) {
 }
 
 export default function Home() {
+  const [activeSection, setActiveSection] = useState("top");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [selectedArticle, setSelectedArticle] = useState<BottleneckArticle | null>(null);
   const projectDialog = useRef<HTMLDialogElement>(null);
   const articleDialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const sections = sectionLinks
+      .map(({ id }) => document.getElementById(id))
+      .filter((section): section is HTMLElement => section !== null);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visibleSections = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visibleSections[0]) setActiveSection(visibleSections[0].target.id);
+      },
+      { rootMargin: "-42% 0px -48% 0px", threshold: [0, 0.25, 0.5, 0.75, 1] },
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (selectedProject && projectDialog.current && !projectDialog.current.open) {
@@ -648,6 +685,21 @@ export default function Home() {
           </div>
         </nav>
       </header>
+
+      <nav className="section-dock" aria-label="Portfolio sections">
+        {sectionLinks.map(({ id, label, icon: Icon }) => (
+          <a
+            className="section-dock-link"
+            href={`#${id}`}
+            key={id}
+            aria-label={`Go to ${label}`}
+            aria-current={activeSection === id ? "location" : undefined}
+          >
+            <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
+            <span className="section-dock-label" aria-hidden="true">{label}</span>
+          </a>
+        ))}
+      </nav>
 
       <section className="hero" id="top">
         <div className="hero-grid">
@@ -1046,7 +1098,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="capabilities section">
+      <section className="capabilities section" id="capabilities">
         <div className="section-heading">
           <div>
             <span className="kicker">07 / Capabilities</span>
