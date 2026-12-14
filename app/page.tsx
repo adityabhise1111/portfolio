@@ -53,8 +53,8 @@ type Experiment = {
   name: string;
   description: string;
   technologies: string[];
-  href: string;
-  linkLabel: string;
+  href?: string;
+  linkLabel?: string;
 };
 
 type ArticlePart = {
@@ -224,6 +224,31 @@ const products: Project[] = [
 ];
 
 const aiExperiments: Experiment[] = [
+  {
+    name: "Jarvis — Personal AI Voice & Browser Automation Agent",
+    description:
+      "A contract-driven Python assistant that orchestrates multi-step tool calls across NVIDIA NIM with OpenRouter fallback. Its safety pipeline combines explicit approvals, SHA-256-verified actions, an append-only ledger, a kill switch and post-action DOM verification. Voice, desktop, CLI and web interfaces support offline speech and CDP-backed browser workflows.",
+    technologies: [
+      "Python 3.12",
+      "asyncio",
+      "Pydantic",
+      "NVIDIA NIM",
+      "OpenRouter",
+      "faster-whisper",
+      "sounddevice VAD",
+      "Windows SAPI TTS",
+      "Chrome DevTools Protocol",
+      "agent-browser",
+      "Accessibility trees",
+      "tkinter",
+      "Web Speech API",
+      "pytest",
+      "mypy",
+      "ruff",
+      "import-linter",
+      "Render",
+    ],
+  },
   {
     name: "AI RAG Chatbot",
     description:
@@ -866,7 +891,13 @@ export default function Home() {
                     <span>{label === "AI experiments" ? "AI / " : "BUILD / "}
                       {String(index + 1).padStart(2, "0")}
                     </span>
-                    <span>{experiment.linkLabel === "View on GitHub" ? "GitHub" : "Deployed"}</span>
+                    <span>
+                      {experiment.linkLabel === "View on GitHub"
+                        ? "GitHub"
+                        : experiment.linkLabel === "Open live project"
+                          ? "Deployed"
+                          : "Project overview"}
+                    </span>
                   </div>
                   <div className="experiment-card-copy">
                     <h4>{experiment.name}</h4>
@@ -876,10 +907,12 @@ export default function Home() {
                         <li key={technology}>{technology}</li>
                       ))}
                     </ul>
-                    <a href={experiment.href} target="_blank" rel="noreferrer">
-                      {experiment.linkLabel}
-                      {experiment.linkLabel === "View on GitHub" ? <GithubMark size={15} /> : <ExternalLink size={15} />}
-                    </a>
+                    {experiment.href && experiment.linkLabel && (
+                      <a href={experiment.href} target="_blank" rel="noreferrer">
+                        {experiment.linkLabel}
+                        {experiment.linkLabel === "View on GitHub" ? <GithubMark size={15} /> : <ExternalLink size={15} />}
+                      </a>
+                    )}
                   </div>
                 </article>
               ))}
