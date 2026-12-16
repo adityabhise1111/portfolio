@@ -53,8 +53,10 @@ type Experiment = {
   name: string;
   description: string;
   technologies: string[];
+  highlights?: string[];
   href?: string;
   linkLabel?: string;
+  githubHref?: string;
 };
 
 type ArticlePart = {
@@ -227,27 +229,40 @@ const aiExperiments: Experiment[] = [
   {
     name: "Jarvis — Personal AI Voice & Browser Automation Agent",
     description:
-      "A contract-driven Python assistant that orchestrates multi-step tool calls across NVIDIA NIM with OpenRouter fallback. Its safety pipeline combines explicit approvals, SHA-256-verified actions, an append-only ledger, a kill switch and post-action DOM verification. Voice, desktop, CLI and web interfaces support offline speech and CDP-backed browser workflows.",
+      "A modular Python assistant for voice-driven AI tasks and browser workflows, with offline speech recognition and a Render-hosted web UI. Built around explicit action approval and verification across its CLI, desktop and per-tab web interfaces.",
     technologies: [
       "Python 3.12",
       "asyncio",
       "Pydantic",
+      "HTML/CSS/JavaScript",
       "NVIDIA NIM",
       "OpenRouter",
       "faster-whisper",
       "sounddevice VAD",
-      "Windows SAPI TTS",
+      "pyttsx3 · Windows SAPI",
+      "Web Speech API",
       "Chrome DevTools Protocol",
       "agent-browser",
       "Accessibility trees",
+      "Win32 hotkey",
       "tkinter",
-      "Web Speech API",
       "pytest",
       "mypy",
       "ruff",
       "import-linter",
+      "Git/GitHub",
       "Render",
     ],
+    highlights: [
+      "A contract-driven RuntimeOrchestrator coordinates multi-step calls with NVIDIA NIM's nvidia/nemotron-3.5-lightning-30b-a3b model and falls back to OpenRouter's openrouter/free.",
+      "RuntimePolicyEngine gates actions through approval; SHA-256-verified PendingActions, an append-only JSONL ledger, duplicate-send protection and a Win32 kill switch provide safety controls.",
+      "CDP-backed AgentBrowserCliAdapter handles WhatsApp Web contact disambiguation and message preparation; WhatsAppMessagePresentVerifier checks the DOM after execution. Web search and e-commerce navigation use accessibility snapshots, scrollIntoView retries and link/tab fallbacks.",
+      "Offline voice combines sounddevice energy-based VAD, faster-whisper STT and SAPI TTS. CLI, tkinter desktop and Render web interfaces include per-tab sessions, live steps, task timing and action links.",
+      "Ruff, mypy, import-linter and pytest validate 60+ modules with unit, contract and integration tests using deterministic fakes and live CDP/LLM checks.",
+    ],
+    href: "https://jarvis-ai-voice-agent.onrender.com/",
+    linkLabel: "Open live project",
+    githubHref: "https://github.com/adityabhise1111/ai-voice-agent",
   },
   {
     name: "AI RAG Chatbot",
@@ -902,6 +917,14 @@ export default function Home() {
                   <div className="experiment-card-copy">
                     <h4>{experiment.name}</h4>
                     <p>{experiment.description}</p>
+                    {experiment.highlights && (
+                      <details className="experiment-details">
+                        <summary>Technical highlights <ArrowDownRight size={15} /></summary>
+                        <ul>
+                          {experiment.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}
+                        </ul>
+                      </details>
+                    )}
                     <ul className="experiment-stack" aria-label={`${experiment.name} technologies`}>
                       {experiment.technologies.map((technology) => (
                         <li key={technology}>{technology}</li>
@@ -911,6 +934,12 @@ export default function Home() {
                       <a href={experiment.href} target="_blank" rel="noreferrer">
                         {experiment.linkLabel}
                         {experiment.linkLabel === "View on GitHub" ? <GithubMark size={15} /> : <ExternalLink size={15} />}
+                      </a>
+                    )}
+                    {experiment.githubHref && (
+                      <a href={experiment.githubHref} target="_blank" rel="noreferrer">
+                        View on GitHub
+                        <GithubMark size={15} />
                       </a>
                     )}
                   </div>

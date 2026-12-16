@@ -416,6 +416,26 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .experiment-card-copy { flex: 1; padding: 24px; display: flex; flex-direction: column; align-items: flex-start; }
 .experiment-card-copy h4 { margin: 0 0 12px; font-size: 30px; letter-spacing: -1.5px; }
 .experiment-card-copy p { margin: 0; color: #555650; font-size: 14px; line-height: 1.7; }
+.experiment-details { width: 100%; margin-top: 16px; border-top: 1px solid #e1e0da; }
+.experiment-details summary {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.experiment-details summary::-webkit-details-marker { display: none; }
+.experiment-details summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.experiment-details[open] summary svg { transform: rotate(90deg); }
+.experiment-details summary svg { flex: 0 0 auto; transition: transform .2s ease; }
+.experiment-details ul { margin: 0; padding: 0 0 4px; list-style: none; }
+.experiment-details li { color: #555650; font-size: 12px; line-height: 1.65; }
+.experiment-details li + li { margin-top: 9px; }
 .experiment-stack { margin: 20px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 7px; list-style: none; }
 .experiment-stack li { padding: 6px 9px; color: #55564f; border: 1px solid #d7d6d0; border-radius: 999px; font-size: 10px; }
 .experiment-card-copy > a {
@@ -690,5 +710,5 @@ footer { max-width: 1180px; height: 90px; margin: auto; padding: 0 24px; display
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .project-dialog[open], .article-dialog[open] { animation: none; }
-  .product-window, .button, .article-next svg, .nav-social-link, .experiment-card-copy > a, .section-dock-link, .section-dock-label { transition: none; }
+  .product-window, .button, .article-next svg, .nav-social-link, .experiment-card-copy > a, .section-dock-link, .section-dock-label, .experiment-details summary svg { transition: none; }
 }
